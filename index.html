@@ -39,6 +39,7 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;font
 .duo{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:26px;align-items:start}
 #fl2{list-style:none;margin:10px 0 0;padding:0;max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:8px}#fl2 button{display:grid;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:500;padding:10px 14px}#fl2 [aria-current]{background:var(--zone);box-shadow:inset 4px 0 var(--bar)}#fl2 small{color:var(--mut);font-size:14px}#fl2 small.h{color:var(--hot)}
 #fiche h2{font-size:30px}.tel{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0}.tel a{font:600 34px/1.1 "Space Grotesk",Inter,sans-serif;text-decoration:none}
+.tel a.app{font:600 18px/1 Inter,system-ui,sans-serif;background:var(--ok);color:var(--bg);padding:14px 26px;border-radius:6px}
 .inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:14px 0}.inf div span{display:block;font-size:14px;color:var(--mut)}.inf a{overflow-wrap:anywhere}
 .av{background:var(--zone);border-radius:8px;padding:12px 16px;margin:12px 0}
 .res{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:10px 0 16px}.res label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:600}.res input{width:18px;min-height:18px;height:18px;accent-color:#fff}.res label:has(:checked){background:var(--bar);border-color:var(--bar);color:#fff}
@@ -127,19 +128,19 @@ const heure=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{tim
 
 // ---------- conseiller
 let D=[],JOUR=0,cur=null,br={};
-const ordre=f=>f.stat==='Rappel prévu'?(new Date(f.rap)<=new Date()?0:4):f.stat==='À appeler'?(f.jour&&f.jour>jl()?3:1):f.stat==='Pas de réponse'?2:5;
+const ordre=f=>f.stat==='Rappel prévu'?(new Date(f.rap)<=new Date()?0:4):f.stat==='À appeler'?(f.jour&&f.jour>jl()?3:1):f.stat==='Pas de réponse'?(f.der&&jl(new Date(f.der))===jl()?4.5:2):5;
 const triees=()=>[...D].sort((a,b)=>ordre(a)-ordre(b)||(ordre(a)===2?String(a.der).localeCompare(String(b.der)):0)||(a.stat==='Rappel prévu'?String(a.rap).localeCompare(String(b.rap)):0)||a.prio-b.prio||a.id-b.id);
 async function mesFiches(doux){const r=await essaie(()=>api.rpc('mes_fiches'));if(!r)return;D=r.fiches;JOUR=r.jour;if(!D.some(f=>f.id===cur)){cur=triees()[0]?.id??null;doux=0}dessineListe();if(!doux)dessineFiche()}
 function dessineListe(){
   const k=D.filter(f=>f.nb>0).length,p=D.length?k/D.length*100:0;$('prog').innerHTML=`<div class="row" style="justify-content:space-between"><b>${k} ${k>1?'fiches traitées':'fiche traitée'} sur ${D.length}</b><span>${pl(JOUR,'appel')} aujourd'hui</span></div><div class="trk"><i style="width:${p}%"></i></div>`;
   const q=$('qa').value.toLowerCase(),m=$('filtre').value,L=triees().filter(f=>(m==='faire'?RESTE.includes(f.stat):m==='rappel'?f.stat==='Rappel prévu':m==='faites'?f.nb>0:1)&&(!q||[f.ent,f.ville,f.resp,f.tel].join(' ').toLowerCase().includes(q)));
-  $('fl2').innerHTML=L.map(f=>{const h=ordre(f)===0;return `<li><button data-f="${f.id}" ${f.id===cur?'aria-current="true"':''}><span>${esc(f.ent)}</span><small class="${h?'h':''}">${f.stat==='Rappel prévu'?(h?'À rappeler maintenant, ':'Rappel ')+quand(f.rap):f.jour&&f.jour>jl()?'À partir du '+frd(f.jour):esc(f.stat)}${f.ville?' · '+esc(f.ville):''}</small></button></li>`}).join('')||'<li style="padding:14px">Aucune fiche ici.</li>';
+  $('fl2').innerHTML=L.map(f=>{const h=ordre(f)===0;return `<li><button data-f="${f.id}" ${f.id===cur?'aria-current="true"':''}><span>${esc(f.ent)}</span><small class="${h?'h':''}">${f.stat==='Rappel prévu'?(h?'À rappeler maintenant, ':'Rappel ')+quand(f.rap):f.stat==='À appeler'&&f.jour&&f.jour>jl()?'À partir du '+frd(f.jour):esc(f.stat)}${f.ville?' · '+esc(f.ville):''}</small></button></li>`}).join('')||'<li style="padding:14px">Aucune fiche ici.</li>';
 }
 const loc=s=>{if(!s)return '';const d=new Date(s);return jl(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 function dessineFiche(){
   const f=D.find(x=>x.id===cur),Z=$('fiche');if(!f){Z.innerHTML='<h2>Aucune fiche pour le moment</h2><p class="mut">Tes nouvelles fiches apparaîtront ici dès que ton responsable en ajoute.</p>';return}
-  const b=br[f.id]||{stat:f.nb?f.stat:'',dec:f.dec,op:f.op,lignes:f.lignes,fin:f.fin,rap:loc(f.rap),com:f.com},i=(t,v)=>v?`<div><span>${t}</span>${v}</div>`:'',site=String(f.site||'').replace(/^https?:\/\//,'');
-  Z.innerHTML=`<h2>${esc(f.ent)}</h2><div class="tel"><a href="tel:+1${f.tel.replace(/\D/g,'')}">${esc(f.tel)}</a><button id="cop">Copier le numéro</button></div>
+  const b=br[f.id]||{stat:'',dec:f.dec,op:f.op,lignes:f.lignes,fin:f.fin,rap:loc(f.rap),com:f.com},i=(t,v)=>v?`<div><span>${t}</span>${v}</div>`:'',site=String(f.site||'').replace(/^https?:\/\//,'');
+  Z.innerHTML=`<h2>${esc(f.ent)}</h2><div class="tel"><a href="tel:+1${f.tel.replace(/\D/g,'')}">${esc(f.tel)}</a><a class="app" href="tel:+1${f.tel.replace(/\D/g,'')}">Appeler</a><button id="cop">Copier le numéro</button></div>
   ${f.jour&&f.jour>jl()?`<p class="av"><b>À appeler à partir du ${frd(f.jour)}.</b></p>`:''}${f.note?`<p class="av"><b>À savoir :</b> ${esc(f.note)}</p>`:''}
   <div class="inf">${i('Demander',f.resp?'<b>'+esc(f.resp)+'</b>':'')}${i('Poste',esc(f.poste))}${i('Ville',esc(f.ville))}${i('Activité',esc(f.act||f.sect))}${i('Employés',esc(f.emp))}${i('Adresse',esc(f.adr))}${i('Site web',/^[\w.-]+\.[a-z]{2,}/i.test(site)?`<a href="https://${esc(site)}" target="_blank" rel="noopener noreferrer">${esc(site)}</a>`:'')}${i('Courriel',esc(f.mail))}</div>
   <form id="ff"><h3>Résultat de l'appel</h3><fieldset class="res">${STAT.map(s=>`<label><input type="radio" name="stat" value="${s}" ${b.stat===s?'checked':''}>${s}</label>`).join('')}</fieldset>
@@ -151,7 +152,7 @@ function dessineFiche(){
   const maj=()=>{$('lr').hidden=lit().stat!=='Rappel prévu'};maj();$('ff').oninput=()=>{br[f.id]=lit();maj();if($('msg').className==='err')dit('')};
   $('cop').onclick=async()=>{try{await navigator.clipboard.writeText('+1'+f.tel.replace(/\D/g,''));$('cop').textContent='Numéro copié'}catch{$('cop').textContent='Copie impossible'}};
   $('ff').onsubmit=async e=>{e.preventDefault();const p=lit();if(!p.stat)return dit("Choisis d'abord le résultat de l'appel.",1);if(p.stat==='Rappel prévu'){if(!p.rap)return dit('Choisis la date et l’heure du rappel.',1);p.rap=new Date(p.rap).toISOString()}else p.rap=null;
-    const r=await essaie(()=>api.rpc('traiter',{p_fiche:f.id,p}),e.submitter);if(!r)return;delete br[f.id];Object.assign(D.find(x=>x.id===f.id)||{},r);JOUR++;dit(`${f.ent} : enregistré.`);cur=triees().find(x=>x.id!==f.id&&ordre(x)<4)?.id??f.id;dessineListe();dessineFiche();scrollTo({top:0})};
+    const r=await essaie(()=>api.rpc('traiter',{p_fiche:f.id,p}),e.submitter);if(!r)return;delete br[f.id];Object.assign(D.find(x=>x.id===f.id)||{},r);JOUR++;dit(`${f.ent} : enregistré.`);{const s=triees().find(x=>x.id!==f.id&&ordre(x)<4);if(s)cur=s.id;else dit(`${f.ent} : enregistré. Tu as fini toutes tes fiches du jour.`)}dessineListe();dessineFiche();scrollTo({top:0})};
   if(f.nb)api.rpc('historique',{p_fiche:f.id}).then(h=>{if(cur===f.id&&h?.length)$('hist').innerHTML='<li><b>Appels précédents</b></li>'+h.map(x=>`<li><span class="mut">${quand(x.cree)}</span> <b>${esc(x.stat)}</b> ${esc(x.com)}</li>`).join('')}).catch(()=>{});
 }
 $('fl2').onclick=e=>{const b=e.target.closest('[data-f]');if(b){cur=+b.dataset.f;dessineListe();dessineFiche();if(innerWidth<860)$('fiche').scrollIntoView()}};$('qa').oninput=$('filtre').onchange=dessineListe;
