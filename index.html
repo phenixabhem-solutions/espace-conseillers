@@ -27,7 +27,7 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;font
 #msg{position:sticky;top:8px;z-index:5;margin:14px auto 0;max-width:1200px;padding:12px 16px;border-radius:8px;background:var(--bg);border:2px solid var(--ok)}#msg.err{border-color:var(--hot);color:var(--hot)}
 </style>
 <header id="tete"><div class="w"><h1 id="titre">Espace conseillers</h1><span id="heure"></span><div class="row" id="qui" hidden><span id="nomqui"></span><button id="sortir">Se déconnecter</button></div></div></header>
-<nav id="onglets" hidden aria-label="Menu administrateur"><div class="w"><button data-o="tableau">Tableau de bord</button><button data-o="injecter">Injecter des fiches</button><button data-o="fiches">Toutes les fiches</button><button data-o="comptes">Conseillers</button></div></nav>
+<nav id="onglets" hidden aria-label="Menu administrateur"><div class="w"><button data-o="tableau">Tableau de bord</button><button data-o="injecter">Injecter des fiches</button><button data-o="fiches">Toutes les fiches</button><button data-o="comptes">Conseillers</button><button data-o="script">Script et objections</button></div></nav>
 <div class="w"><div id="msg" role="status" hidden></div></div>
 
 <style>#login{max-width:420px;margin:48px auto}#login form,#login .demo{display:grid;gap:14px;background:var(--zone);padding:26px;border-radius:10px}#login label{display:grid;gap:4px;font-weight:600}</style>
@@ -42,6 +42,8 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;font
 .tel a.app{font:600 18px/1 Inter,system-ui,sans-serif;background:var(--ok);color:var(--bg);padding:14px 26px;border-radius:6px}
 .inf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;margin:14px 0}.inf div span{display:block;font-size:14px;color:var(--mut)}.inf a{overflow-wrap:anywhere}
 .av{background:var(--zone);border-radius:8px;padding:12px 16px;margin:12px 0}
+.ob{margin:18px 0}.ob .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ob button{font-weight:500;color:var(--ink)}.ob button[aria-expanded=true]{background:var(--bar);border-color:var(--bar);color:#fff}#rep{border-left:4px solid var(--bar);background:var(--zone);border-radius:0 8px 8px 0;padding:12px 16px;margin-top:10px;font-size:19px;line-height:1.5}#rep p{white-space:pre-line;max-width:68ch}#rep small{display:block;font-size:14px;color:var(--mut);margin-top:10px}
+.scr{border:2px solid var(--bar);border-radius:8px;margin:14px 0}.scr summary{cursor:pointer;font-weight:600;color:var(--link);padding:12px 16px}.scr p{white-space:pre-line;font-size:19px;line-height:1.55;padding:0 16px 14px;max-width:68ch}.scr mark{background:var(--zone);color:var(--hot);font-weight:600;border-radius:3px;padding:0 3px}
 .res{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:10px 0 16px}.res label{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-weight:600}.res input{width:18px;min-height:18px;height:18px;accent-color:#fff}.res label:has(:checked){background:var(--bar);border-color:var(--bar);color:#fff}
 .ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:14px}.ch label{display:grid;gap:4px;font-size:15px;font-weight:600}textarea{width:100%;min-height:96px;resize:vertical}
 #hist{margin:14px 0 0;padding:0;list-style:none}#hist li{border-top:1px solid var(--line);padding:8px 0}
@@ -56,6 +58,7 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;font
 #tb td:first-child{white-space:nowrap}td .trk{height:8px;margin-top:4px;max-width:150px}.et{font-weight:600}.et.v{color:var(--ok)}.et.h{color:var(--hot)}
 #drop{display:grid;place-items:center;gap:10px;text-align:center;border:2px dashed var(--bar);border-radius:10px;background:var(--zone);padding:40px 20px;cursor:pointer}#drop.on{border-style:solid}
 .carte{border:1px solid var(--line);border-radius:10px;padding:20px;margin-top:18px}.aj{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}.aj label{display:grid;gap:4px;font-weight:600}
+.obl{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1.4fr) minmax(0,1fr) auto;gap:12px;align-items:start;border-top:1px solid var(--line);padding:12px 0}.obl label{display:grid;gap:4px;font-size:14px;color:var(--mut)}.obl button{margin-top:25px}.obl textarea{field-sizing:content}@media(max-width:860px){.obl{grid-template-columns:minmax(0,1fr)}.obl button{margin-top:0}}
 </style>
 <main class="w vue" id="v-tableau" hidden><div class="hd"><h2>Tableau de bord</h2><div class="row"><select id="per" aria-label="Période"><option value="0">Aujourd'hui</option><option value="6">7 derniers jours</option><option value="29">30 derniers jours</option><option value="">Depuis le début</option></select><button id="exp">Exporter le reporting (CSV)</button></div></div><div class="kpi" id="kpi"></div>
 <div class="bl"><section><h3>Par conseiller</h3><table class="stack" id="tb"><thead><tr><th>Conseiller</th><th class="r">Fiches traitées</th><th class="r">Appels</th><th class="r">Joints</th><th class="r">Intéressés</th><th class="r">Ventes</th><th class="r">Reste à appeler</th><th>Dernier appel</th></tr></thead><tbody></tbody></table></section>
@@ -72,6 +75,10 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;font
 <main class="w vue" id="v-comptes" hidden><div class="hd"><h2>Conseillers</h2><button id="ega">Remettre les fiches à égalité</button></div><div class="av row" id="att" hidden style="justify-content:space-between;margin:0 0 16px"><span id="attn"></span><button class="p" id="attb">Partager entre les conseillers</button></div>
 <form class="carte aj" id="fc" style="margin-top:0"><label>Nom<input id="cn" required maxlength="60" autocomplete="off"></label><label>Login<input id="cl" required pattern="[a-zA-Z0-9._\-]{2,30}" title="Lettres sans accent, chiffres, point ou tiret" autocapitalize="none" autocomplete="off"></label><label id="lmp">Mot de passe (8 caractères ou plus)<input id="cm" type="text" minlength="8" maxlength="72" autocomplete="off"></label><button class="p">Créer le compte</button></form>
 <table class="stack" id="tc" style="margin-top:20px"><thead><tr><th>Nom</th><th>Login</th><th class="r">Fiches</th><th class="r">Reste à appeler</th><th>Accès</th><th></th></tr></thead><tbody></tbody></table></main>
+
+<main class="w vue" id="v-script" hidden><div class="hd"><h2>Script et objections</h2></div><p class="mut" style="max-width:75ch">Ce texte s'affiche en haut de chaque fiche. Mets entre [crochets] ce que le conseiller doit remplacer : c'est affiché en couleur. Les fiches marquées « APPEL EN ANGLAIS » montrent le texte anglais.</p>
+<form class="carte" id="fscr" style="display:grid;gap:16px"><label style="display:grid;gap:4px;font-weight:600">En français<textarea id="s-fr" maxlength="3000" rows="8"></textarea></label><label style="display:grid;gap:4px;font-weight:600">En anglais<textarea id="s-en" maxlength="3000" rows="8" lang="en"></textarea></label><div><button class="p">Enregistrer le script</button></div></form>
+<form class="carte" id="fob"><div class="hd"><h3>Réponses aux objections</h3><select id="ob-l" aria-label="Langue des objections"><option value="fr">En français</option><option value="en">En anglais</option></select></div><p class="mut">Un bouton par objection sur la fiche du conseiller. La deuxième réponse est facultative.</p><div id="ob-t"></div><div class="row" style="margin-top:14px"><button type="button" id="ob-p">Ajouter une objection</button><button class="p">Enregistrer les objections</button></div></form></main>
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
@@ -99,7 +106,8 @@ const demo=()=>{ // données inventées, en mémoire
   const fait=(f,s,c,min,x={})=>{Object.assign(f,{stat:s,com:c,nb:f.nb+1,der:new Date(Date.now()-min*6e4).toISOString(),...x});T.unshift({fiche:f.id,agent:f.agent,stat:s,dec:!!x.dec,com:c,cree:f.der})};
   [[1,'Pas de réponse','Messagerie, rappeler demain matin',95],[12,'Refus','Sous contrat avec Bell, satisfait',80,{dec:true}],[2,'Intéressé','6 lignes chez Telus, fin de contrat en mars',62,{dec:true,op:'Telus',lignes:6}],[23,'Vente','3 lignes activées',40,{dec:true,lignes:3}],[4,'Pas de réponse','Bureau fermé',31],[15,'Rappel prévu','Rappeler le patron',18,{rap:new Date(Date.now()-3e5).toISOString()}],[31,'Intéressé','Veut une soumission par courriel',7,{dec:true}]].forEach(([i,s,c,m,x])=>fait(F[i],s,c,m,x));
   const re=a=>F.filter(f=>f.agent===a&&RESTE.includes(f.stat)).length,part=(fs,as)=>{const o=[...as].sort((a,b)=>re(a.id)-re(b.id));fs.forEach(f=>f.agent=null);fs.forEach((f,i)=>f.agent=o[i%o.length].id)},act=()=>A.filter(a=>a.actif),cl=s=>String(s).toLowerCase().replace(/[^a-z0-9]/g,'');
-  const X={moi:()=>moi==='chef'?{id:'chef',nom:'Administrateur',role:'admin'}:A.find(a=>a.id===moi&&a.actif)||null,
+  const SC={fr:"Bonjour, je m'appelle [ton nom] et je vous appelle de la part de [nom de l'entreprise].",en:'Hello, my name is [your name], calling on behalf of [company name].',obj:{fr:[{t:"Je n'ai pas le temps",r:'Je comprends. Ça prend deux minutes.',s:'Je vous rappelle quand ?'}],en:[]}};
+  const X={scripts_appel:()=>SC,admin_script:({p_fr,p_en})=>{SC.fr=p_fr;SC.en=p_en},admin_objections:({p})=>{SC.obj=p},moi:()=>moi==='chef'?{id:'chef',nom:'Administrateur',role:'admin'}:A.find(a=>a.id===moi&&a.actif)||null,
     mes_fiches:()=>({fiches:F.filter(f=>f.agent===moi),jour:T.filter(t=>t.agent===moi&&jl(new Date(t.cree))===jl()).length}),
     traiter:({p_fiche,p})=>{const f=F.find(f=>f.id===p_fiche);fait(f,p.stat,p.com,0,p);return f},
     historique:({p_fiche})=>T.filter(t=>t.fiche===p_fiche).map(t=>({...t,nom:A.find(a=>a.id===t.agent)?.nom})),
@@ -114,23 +122,34 @@ const essaie=async(g,b)=>{if(b)b.disabled=true;try{return await g()}catch(e){dit
 
 // ---------- navigation
 let MOI=null,onglet='tableau',boucle;
-const vue=n=>{for(const v of ['login','agent','tableau','injecter','fiches','comptes'])$('v-'+v).hidden=v!==n;document.querySelectorAll('[data-o]').forEach(b=>b.dataset.o===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
+const vue=n=>{for(const v of ['login','agent','tableau','injecter','fiches','comptes','script'])$('v-'+v).hidden=v!==n;document.querySelectorAll('[data-o]').forEach(b=>b.dataset.o===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
 async function entree(){MOI=await essaie(()=>api.rpc('moi'));$('qui').hidden=!MOI;$('onglets').hidden=MOI?.role!=='admin';clearInterval(boucle);
   if(!MOI){vue('login');if(await api.session()){await api.sortir();dit('Ce compte est bloqué. Demande à ton responsable.',1)}return}
   $('nomqui').textContent=MOI.nom;$('titre').textContent=MOI.role==='admin'?'Administration':'Mes fiches';
   if(MOI.role==='admin'){va(onglet);boucle=setInterval(()=>{if(!document.hidden&&onglet==='tableau')tableau()},20000)}else{vue('agent');await mesFiches();boucle=setInterval(()=>{if(!document.hidden)mesFiches(1)},120000)}}
-const va=o=>{onglet=o;vue(o);({tableau,injecter:async()=>{await tableau();},fiches:async()=>{await tableau();deb=0;fiches()},comptes:tableau})[o]()};
+const va=o=>{onglet=o;vue(o);({tableau,injecter:async()=>{await tableau();},fiches:async()=>{await tableau();deb=0;fiches()},comptes:tableau,script:async()=>{const r=await essaie(()=>api.rpc('scripts_appel'));if(r){$('s-fr').value=r.fr||'';$('s-en').value=r.en||'';OBJ={fr:r.obj?.fr||[],en:r.obj?.en||[]};dessineObj()}}})[o]()};
+let OBJ={fr:[],en:[]},obl='fr';
+const litObj=()=>{OBJ[obl]=[...document.querySelectorAll('#ob-t .obl')].map(d=>{const [t,r,s]=[...d.querySelectorAll('input,textarea')].map(x=>x.value.trim());return {t,r,s}})};
+const dessineObj=()=>{obl=$('ob-l').value;$('ob-t').innerHTML=OBJ[obl].map((o,i)=>`<div class="obl"><label>Le client dit<input maxlength="80" value="${esc(o.t)}"></label><label>Réponse<textarea maxlength="1500" rows="3">${esc(o.r)}</textarea></label><label>S'il insiste<textarea maxlength="1500" rows="3">${esc(o.s)}</textarea></label><button type="button" data-sup="${i}">Supprimer</button></div>`).join('')||'<p class="mut">Aucune objection dans cette langue.</p>'};
+$('ob-l').onchange=()=>{litObj();dessineObj()};$('ob-p').onclick=()=>{litObj();OBJ[obl].push({t:'',r:'',s:''});dessineObj();$('ob-t').lastElementChild.querySelector('input').focus()};
+$('ob-t').onclick=e=>{const i=e.target.dataset.sup;if(i!=null){litObj();OBJ[obl].splice(+i,1);dessineObj()}};
+$('fob').onsubmit=async e=>{e.preventDefault();litObj();if(await essaie(async()=>{await api.rpc('admin_objections',{p:OBJ});return 1},e.submitter)){for(const l in OBJ)OBJ[l]=OBJ[l].filter(o=>o.t);dessineObj();dit('Objections enregistrées. Les conseillers les verront sur leurs prochaines fiches.')}};
 $('onglets').onclick=e=>{const o=e.target.dataset.o;if(o){dit('');va(o)}};
+$('fscr').onsubmit=async e=>{e.preventDefault();if(await essaie(async()=>{await api.rpc('admin_script',{p_fr:$('s-fr').value,p_en:$('s-en').value});return 1},e.submitter))dit('Script enregistré. Les conseillers le verront sur leurs prochaines fiches.')};
 $('sortir').onclick=async()=>{await essaie(()=>api.sortir());MOI=null;D=[];cur=null;$('qui').hidden=$('onglets').hidden=true;$('titre').textContent='Espace conseillers';clearInterval(boucle);dit('');vue('login')};
 $('fl').onsubmit=async e=>{e.preventDefault();const b=e.submitter;const ok=await essaie(async()=>{await api.entrer($('lg').value,$('mp').value);return 1},b);if(ok){$('mp').value='';dit('');entree()}};
 $('demo').onclick=async e=>{const d=e.target.dataset.d;if(d){await api.entrer(d);entree()}};
 const heure=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Toronto',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value])),m=(+p.hour%24)*60+ +p.minute,we=/Sat|Sun/.test(p.weekday),ok=we?m>=600&&m<1080:m>=540&&m<1290;$('heure').textContent=`Heure du Québec : ${p.hour}:${p.minute}, appels ${ok?'permis':'interdits'} maintenant`};heure();setInterval(heure,30000);
 
 // ---------- conseiller
-let D=[],JOUR=0,cur=null,br={};
+let D=[],JOUR=0,cur=null,br={},SCR={},plie=false;
+const lisScript=async()=>{try{SCR=await api.rpc('scripts_appel')||{}}catch{}}; // sans script, la fiche s'affiche quand même
+const lang=f=>/^APPEL EN ANGLAIS/.test(f.note||'')?'en':'fr';
+const objections=f=>{const L=SCR.obj?.[lang(f)]||[];return L.length?`<section class="ob" id="ob" aria-label="Objections"><h3>Le client dit…</h3><div class="bt" lang="${lang(f)}">${L.map((o,i)=>`<button type="button" data-ob="${i}" aria-expanded="false">${esc(o.t)}</button>`).join('')}</div><div id="rep" lang="${lang(f)}" aria-live="polite" hidden></div></section>`:''};
+const script=f=>{const en=lang(f)==='en',t=SCR[lang(f)];return t?`<details class="scr" id="scr" ${plie?'':'open'}><summary>À dire au début de l'appel</summary><p lang="${en?'en':'fr'}">${esc(t).replace(/\[[^\]]+\]/g,'<mark>$&</mark>')}</p></details>`:''};
 const ordre=f=>f.stat==='Rappel prévu'?(new Date(f.rap)<=new Date()?0:4):f.stat==='À appeler'?(f.jour&&f.jour>jl()?3:1):f.stat==='Pas de réponse'?(f.der&&jl(new Date(f.der))===jl()?4.5:2):5;
 const triees=()=>[...D].sort((a,b)=>ordre(a)-ordre(b)||(ordre(a)===2?String(a.der).localeCompare(String(b.der)):0)||(a.stat==='Rappel prévu'?String(a.rap).localeCompare(String(b.rap)):0)||a.prio-b.prio||a.id-b.id);
-async function mesFiches(doux){const r=await essaie(()=>api.rpc('mes_fiches'));if(!r)return;D=r.fiches;JOUR=r.jour;if(!D.some(f=>f.id===cur)){cur=triees()[0]?.id??null;doux=0}dessineListe();if(!doux)dessineFiche()}
+async function mesFiches(doux){const [r]=await Promise.all([essaie(()=>api.rpc('mes_fiches')),lisScript()]);if(!r)return;D=r.fiches;JOUR=r.jour;if(!D.some(f=>f.id===cur)){cur=triees()[0]?.id??null;doux=0}dessineListe();if(!doux)dessineFiche()}
 function dessineListe(){
   const k=D.filter(f=>f.nb>0).length,p=D.length?k/D.length*100:0;$('prog').innerHTML=`<div class="row" style="justify-content:space-between"><b>${k} ${k>1?'fiches traitées':'fiche traitée'} sur ${D.length}</b><span>${pl(JOUR,'appel')} aujourd'hui</span></div><div class="trk"><i style="width:${p}%"></i></div>`;
   const q=$('qa').value.toLowerCase(),m=$('filtre').value,L=triees().filter(f=>(m==='faire'?RESTE.includes(f.stat):m==='rappel'?f.stat==='Rappel prévu':m==='faites'?f.nb>0:1)&&(!q||[f.ent,f.ville,f.resp,f.tel].join(' ').toLowerCase().includes(q)));
@@ -141,12 +160,14 @@ function dessineFiche(){
   const f=D.find(x=>x.id===cur),Z=$('fiche');if(!f){Z.innerHTML='<h2>Aucune fiche pour le moment</h2><p class="mut">Tes nouvelles fiches apparaîtront ici dès que ton responsable en ajoute.</p>';return}
   const b=br[f.id]||{stat:'',dec:f.dec,op:f.op,lignes:f.lignes,fin:f.fin,rap:loc(f.rap),com:f.com},i=(t,v)=>v?`<div><span>${t}</span>${v}</div>`:'',site=String(f.site||'').replace(/^https?:\/\//,'');
   Z.innerHTML=`<h2>${esc(f.ent)}</h2><div class="tel"><a href="tel:+1${f.tel.replace(/\D/g,'')}">${esc(f.tel)}</a><a class="app" href="tel:+1${f.tel.replace(/\D/g,'')}">Appeler</a><button id="cop">Copier le numéro</button></div>
-  ${f.jour&&f.jour>jl()?`<p class="av"><b>À appeler à partir du ${frd(f.jour)}.</b></p>`:''}${f.note?`<p class="av"><b>À savoir :</b> ${esc(f.note)}</p>`:''}
+  ${script(f)}${f.jour&&f.jour>jl()?`<p class="av"><b>À appeler à partir du ${frd(f.jour)}.</b></p>`:''}${f.note?`<p class="av"><b>À savoir :</b> ${esc(f.note)}</p>`:''}
   <div class="inf">${i('Demander',f.resp?'<b>'+esc(f.resp)+'</b>':'')}${i('Poste',esc(f.poste))}${i('Ville',esc(f.ville))}${i('Activité',esc(f.act||f.sect))}${i('Employés',esc(f.emp))}${i('Adresse',esc(f.adr))}${i('Site web',/^[\w.-]+\.[a-z]{2,}/i.test(site)?`<a href="https://${esc(site)}" target="_blank" rel="noopener noreferrer">${esc(site)}</a>`:'')}${i('Courriel',esc(f.mail))}</div>
-  <form id="ff"><h3>Résultat de l'appel</h3><fieldset class="res">${STAT.map(s=>`<label><input type="radio" name="stat" value="${s}" ${b.stat===s?'checked':''}>${s}</label>`).join('')}</fieldset>
+  ${objections(f)}<form id="ff"><h3>Résultat de l'appel</h3><fieldset class="res">${STAT.map(s=>`<label><input type="radio" name="stat" value="${s}" ${b.stat===s?'checked':''}>${s}</label>`).join('')}</fieldset>
   <div class="ch"><label id="lr">Date et heure du rappel<input type="datetime-local" id="x-rap" value="${esc(b.rap)}"></label><label>Décideur joint ?<select id="x-dec"><option value=""></option><option value="true">Oui</option><option value="false">Non</option></select></label><label>Opérateur actuel<select id="x-op"><option></option>${OPE.map(o=>`<option>${o}</option>`).join('')}</select></label><label>Nombre de lignes<input type="number" id="x-lignes" min="0" max="10000" inputmode="numeric" value="${esc(b.lignes)}"></label><label>Fin de contrat<input type="date" id="x-fin" value="${esc(b.fin)}"></label></div>
   <label style="display:grid;gap:4px;font-weight:600;margin-bottom:14px">Commentaire<textarea id="x-com" maxlength="2000" placeholder="Ce que le client a dit, la prochaine étape">${esc(b.com)}</textarea></label>
   <button class="p">Enregistrer et passer à la suivante</button></form><ul id="hist"></ul>`;
+  if($('ob'))$('ob').onclick=e=>{const b=e.target.closest('[data-ob]');if(!b)return;const o=SCR.obj?.[lang(f)]?.[b.dataset.ob],ouvre=b.getAttribute('aria-expanded')!=='true';$('ob').querySelectorAll('button').forEach(x=>x.setAttribute('aria-expanded',x===b&&ouvre));$('rep').hidden=!ouvre||!o;if(o)$('rep').innerHTML=`<p>${esc(o.r)}</p>${o.s?`<small lang="fr">S'il insiste</small><p>${esc(o.s)}</p>`:''}`};
+  if($('scr'))$('scr').ontoggle=e=>{plie=!e.target.open};
   $('x-dec').value=b.dec==null?'':String(b.dec);$('x-op').value=b.op||'';
   const lit=()=>({stat:new FormData($('ff')).get('stat')||'',dec:$('x-dec').value===''?null:$('x-dec').value==='true',op:$('x-op').value||null,lignes:$('x-lignes').value===''?null:+$('x-lignes').value,fin:$('x-fin').value||null,rap:$('x-rap').value,com:$('x-com').value});
   const maj=()=>{$('lr').hidden=lit().stat!=='Rappel prévu'};maj();$('ff').oninput=()=>{br[f.id]=lit();maj();if($('msg').className==='err')dit('')};
