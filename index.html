@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Espace conseillers</title>
+<link rel="icon" type="image/svg+xml" href="icone.svg">
 <meta name="robots" content="noindex">
 <meta name="claude:search" content="Outil de centre d'appels avec deux espaces. Le conseiller voit ses fiches de prospection, appelle, choisit un résultat et écrit un commentaire. L'administrateur injecte des fichiers, partage les fiches à parts égales, suit les appels en direct et lit le reporting par conseiller. Mini CRM de téléprospection, bandeau bleu cobalt.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
@@ -22,17 +23,19 @@ table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;font
 
 <style>
 #tete{background:var(--bar);color:#fff}#tete .w{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;padding-block:14px}h1{font-size:26px}
+.lo{display:flex;align-items:center;gap:14px}.lo img{flex:none}
+#login .lg+form{border-radius:0 0 10px 10px}.lg{background:#0A1633;color:#fff;border-radius:10px 10px 0 0;padding:24px 20px 20px;text-align:center}.lg img{display:block;margin:0 auto 12px;max-width:100%}.lg p{font:600 24px/1.15 "Space Grotesk",Inter,sans-serif}.lg small{display:block;font-size:16px;color:#D4A021;margin-top:2px}
 #tete button{background:transparent;color:#fff;border-color:#8fa8ff}#heure{font-size:15px;color:#dbe3ff}
 #onglets{background:var(--zone)}#onglets .w{display:flex;gap:6px;overflow-x:auto;padding-block:8px}#onglets button{flex:none;background:transparent;border-color:transparent}#onglets [aria-current]{background:var(--bar);color:#fff}
 #msg{position:sticky;top:8px;z-index:5;margin:14px auto 0;max-width:1200px;padding:12px 16px;border-radius:8px;background:var(--bg);border:2px solid var(--ok)}#msg.err{border-color:var(--hot);color:var(--hot)}
 </style>
-<header id="tete"><div class="w"><h1 id="titre">Espace conseillers</h1><span id="heure"></span><div class="row" id="qui" hidden><span id="nomqui"></span><button id="sortir">Se déconnecter</button></div></div></header>
+<header id="tete"><div class="w"><div class="lo"><img src="phenix.svg" alt="PHÉNIX ABHEM SOLUTIONS" width="52" height="48"><h1 id="titre">Espace conseillers</h1></div><span id="heure"></span><div class="row" id="qui" hidden><span id="nomqui"></span><button id="sortir">Se déconnecter</button></div></div></header>
 <nav id="onglets" hidden aria-label="Menu administrateur"><div class="w"><button data-o="tableau">Tableau de bord</button><button data-o="injecter">Injecter des fiches</button><button data-o="fiches">Toutes les fiches</button><button data-o="comptes">Conseillers</button><button data-o="script">Script et objections</button></div></nav>
 <div id="alerte" role="alert" hidden><div class="w"><b id="altxt"></b><button id="alb">Ouvrir la fiche</button></div></div>
 <div class="w"><div id="msg" role="status" hidden></div></div>
 
 <style>#login{max-width:420px;margin:48px auto}#login form,#login .demo{display:grid;gap:14px;background:var(--zone);padding:26px;border-radius:10px}#login label{display:grid;gap:4px;font-weight:600}</style>
-<main class="w" id="v-login"><div id="login"><form id="fl"><h2>Connexion</h2><label>Login<input id="lg" name="username" autocomplete="username" autocapitalize="none" required></label><label>Mot de passe<input id="mp" name="password" type="password" autocomplete="current-password" required></label><button class="p">Se connecter</button></form>
+<main class="w" id="v-login"><div id="login"><div class="lg"><img src="phenix.svg" alt="" width="152" height="140"><p>PHÉNIX ABHEM<small>SOLUTIONS</small></p></div><form id="fl"><h2>Connexion</h2><label>Login<input id="lg" name="username" autocomplete="username" autocapitalize="none" required></label><label>Mot de passe<input id="mp" name="password" type="password" autocomplete="current-password" required></label><button class="p">Se connecter</button></form>
 <div class="demo" id="demo" hidden><h2>Démonstration</h2><p>Les entreprises affichées ici sont inventées. Dans la vraie version, chacun entre avec son login et son mot de passe.</p><button class="p" data-d="a1">Entrer comme conseiller</button><button data-d="chef">Entrer comme administrateur</button></div></div></main>
 
 <style>
